@@ -24,8 +24,8 @@ Alternatively, you can install it locally (see installation)
 ## Installation
 
 1. Clone this GitHub repo
-1. Run `yarn install`
-1. Run `yarn start` and visit [localhost:3000/viz](http://localhost:3000/viz)
+1. Run `pnpm install`
+1. Run `pnpm start` and visit [localhost:3000/viz](http://localhost:3000/viz)
 
 ## Releases
 
