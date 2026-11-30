@@ -55,6 +55,8 @@ export const Graph: React.FC<{ digraph: DirectedGraphNode }> = ({
     return (
       <div
         data-testid="canvas-graph"
+        data-export-width={state.context.elkGraph!.width}
+        data-export-height={state.context.elkGraph!.height}
         style={{
           transformOrigin: '0 0',
           // Since our layout is LTR, it's more predictable for zoom to happen from top left point

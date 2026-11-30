@@ -1,5 +1,6 @@
 import {
   AddIcon,
+  DownloadIcon,
   MinusIcon,
   RepeatIcon,
   QuestionOutlineIcon,
@@ -16,11 +17,13 @@ import {
   MenuList,
   Portal,
   Spinner,
+  useToast,
   VStack,
 } from '@chakra-ui/react';
 import { useSelector } from '@xstate/react';
 import xstatePkgJson from 'xstate/package.json';
 import React, { useMemo } from 'react';
+import { toPng } from 'html-to-image';
 import { CanvasContainer } from './CanvasContainer';
 import { useCanvas } from './CanvasContext';
 import { canZoom, canZoomIn, canZoomOut } from './canvasMachine';
@@ -38,6 +41,8 @@ export const CanvasView: React.FC = () => {
   // TODO: refactor this so an event can be explicitly sent to a machine
   // it isn't straightforward to do at the moment cause the target machine lives in a child component
   const [panModeEnabled, setPanModeEnabled] = React.useState(false);
+  const [isExporting, setIsExporting] = React.useState(false);
+  const toast = useToast();
   const embed = useEmbed();
   const simService = useSimulation();
   const canvasService = useCanvas();
@@ -83,6 +88,53 @@ export const CanvasView: React.FC = () => {
     () => !embed?.isEmbedded || (embed.controls && embed.pan),
     [embed],
   );
+
+  const exportDiagram = async () => {
+    const graphElement = document.querySelector<HTMLElement>(
+      '[data-testid="canvas-graph"]',
+    );
+    const width = Number(graphElement?.dataset.exportWidth);
+    const height = Number(graphElement?.dataset.exportHeight);
+
+    if (!graphElement || !width || !height) {
+      toast({
+        title: 'The diagram is not ready to export.',
+        status: 'error',
+      });
+      return;
+    }
+
+    setIsExporting(true);
+    try {
+      const themeElement =
+        document.querySelector<HTMLElement>('[data-viz-theme]');
+      const backgroundColor =
+        themeElement &&
+        getComputedStyle(themeElement).getPropertyValue('--viz-color-bg');
+      const dataUrl = await toPng(graphElement, {
+        width,
+        height,
+        backgroundColor: backgroundColor?.trim() || '#111',
+        pixelRatio: 2,
+        style: {
+          transform: 'none',
+          transformOrigin: 'top left',
+        },
+      });
+      const downloadLink = document.createElement('a');
+      downloadLink.download = 'xstate-diagram.png';
+      downloadLink.href = dataUrl;
+      downloadLink.click();
+    } catch (error) {
+      console.error('Failed to export diagram as PNG.', error);
+      toast({
+        title: 'Unable to export the diagram.',
+        status: 'error',
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   return (
     <Box
@@ -159,6 +211,17 @@ export const CanvasView: React.FC = () => {
                 title="Reset canvas"
                 icon={<RepeatIcon />}
                 onClick={() => canvasService.send('POSITION.RESET')}
+                variant="secondary"
+              />
+            )}
+            {!embed?.isEmbedded && (
+              <IconButton
+                aria-label="Export as PNG"
+                title="Export as PNG"
+                icon={<DownloadIcon />}
+                disabled={!digraph || isLayoutPending || isExporting}
+                isLoading={isExporting}
+                onClick={exportDiagram}
                 variant="secondary"
               />
             )}
