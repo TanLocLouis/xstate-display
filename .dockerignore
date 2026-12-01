@@ -1,0 +1,9 @@
+.git
+.github
+.next
+node_modules
+cypress
+coverage
+public/monaco-editor
+*.log
+.env*.local

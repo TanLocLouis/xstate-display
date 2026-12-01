@@ -1,0 +1,16 @@
+services:
+  xstate-viz:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_USE_LOCAL_MONACO: ${NEXT_PUBLIC_USE_LOCAL_MONACO:-true}
+        NEXT_PUBLIC_REGISTRY_PUBLIC_URL: ${NEXT_PUBLIC_REGISTRY_PUBLIC_URL:-}
+        NEXT_PUBLIC_SUPABASE_API_URL: ${NEXT_PUBLIC_SUPABASE_API_URL:-}
+        NEXT_PUBLIC_SUPABASE_ANON_API_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_API_KEY:-}
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    restart: unless-stopped
